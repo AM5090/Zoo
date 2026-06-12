@@ -1,4 +1,3 @@
-# main.py
 """
 Главный входной файл бота.
 Запускает бота, подключает все роутеры и настраивает логирование.
@@ -7,7 +6,8 @@
 import asyncio
 import logging
 
-from config import LOG_LEVEL, bot, dp, setup_logging
+from config import setup_logging, BOT_TOKEN, bot, dp
+from db.models import init_db
 
 # хендлеры пока без реализации
 # from handlers.v1 import start, quiz, feedback, contact
@@ -63,9 +63,12 @@ async def main() -> None:
     # Настройка логирования
     setup_logging()
     logging.info("Бот запускается...")
+
+    # init_database()
+    await init_db()
+    logging.info("База данных инициализирована")
     
     # Проверка наличия токена
-    from config import BOT_TOKEN
     if not BOT_TOKEN:
         logging.error("BOT_TOKEN не найден! Проверьте файл .env")
         return
