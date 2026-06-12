@@ -1,0 +1,61 @@
+# Виртуальное окружение Poetry
+.venv/
+venv/
+env/
+ENV/
+
+# Файлы Poetry (по желанию — poetry.lock можно коммитить)
+poetry.lock
+
+# Файлы с секретами и конфигами
+.env
+.env.local
+.env.production
+
+# База данных
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+data/*.sqlite
+
+# Логи
+*.log
+logs/
+*.log.*
+
+# Файлы IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Файлы Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Файлы сборки и дистрибуции
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Временные файлы
+*.tmp
+*.temp
+*.bak
+
+# Файлы с токенами и ключами
+*.pem
+*.key
+*.crt

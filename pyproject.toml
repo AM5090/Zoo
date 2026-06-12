@@ -1,0 +1,12 @@
+[project]
+name = "zoo"
+version = "0.1.0"
+description = ""
+authors = [{ name = "AM", email = "armen.melkonyan.93@inbox.ru" }]
+requires-python = ">=3.10,<3.13"
+dependencies = ["python-dotenv (>=1.2.2,<2.0.0)", "pillow (>=12.2.0,<13.0.0)", "aiogram (>=3.28.2,<4.0.0)"]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
