@@ -180,6 +180,59 @@ async def save_quiz_result(
         session.add(quiz_result)
         await session.commit()
         return quiz_result
+    
+async def save_feedback(user_id: int, username: str = None, message: str = "", rating: int = None) -> None:
+    """
+    Сохраняет отзыв пользователя в базу данных.
+    """
+    async with AsyncSessionLocal() as session:
+        feedback = Feedback(
+            user_id=user_id,
+            username=username,
+            message=message,
+            rating=rating
+        )
+        session.add(feedback)
+        await session.commit()
+
+
+async def get_last_user_result(user_id: int) -> dict | None:
+    """
+    Возвращает последний результат викторины пользователя.
+    """
+    from sqlalchemy import select
+    from .models import QuizResult
+    
+    async with AsyncSessionLocal() as session:
+        query = select(QuizResult).where(QuizResult.user_id == user_id).order_by(QuizResult.quiz_date.desc()).limit(1)
+        result = await session.execute(query)
+        row = result.scalar_one_or_none()
+        if row:
+            return {"result_animal": row.result_animal, "score": row.score, "quiz_date": row.quiz_date}
+        return None
+
+
+async def save_contact_request(
+    user_id: int,
+    username: str = None,
+    user_message: str = "",
+    contact_info: str = None,
+    quiz_result: str = None
+) -> None:
+    """
+    Сохраняет заявку на связь с сотрудником.
+    """
+    async with AsyncSessionLocal() as session:
+        request = ContactRequest(
+            user_id=user_id,
+            username=username,
+            user_message=user_message,
+            contact_info=contact_info,
+            quiz_result=quiz_result,
+            status="pending"
+        )
+        session.add(request)
+        await session.commit()
 
 
 # Краткая документация

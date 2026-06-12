@@ -9,8 +9,7 @@ import logging
 from config import setup_logging, BOT_TOKEN, bot, dp
 from db.models import init_db
 
-# хендлеры пока без реализации
-# from handlers.v1 import start, quiz, feedback, contact
+from api.V1 import start, quiz, feedback, contact
 
 
 # Функция регистрации всех роутеров
@@ -21,10 +20,10 @@ def register_all_routers() -> None:
     Каждый модуль из папки handlers/v1/ подключается отдельно.
     """
     # Раскомментировать после создания хендлеров
-    # dp.include_router(start.router)
-    # dp.include_router(quiz.router)
-    # dp.include_router(feedback.router)
-    # dp.include_router(contact.router)
+    dp.include_router(start.router)
+    dp.include_router(quiz.router)
+    dp.include_router(feedback.router)
+    dp.include_router(contact.router)
     
     logging.info("Все роутеры зарегистрированы")
 
