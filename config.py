@@ -49,6 +49,9 @@ DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 LOG_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
+# Имя бота
+BOT_USERNAME = os.getenv("BOT_USERNAME", "zoo_adoption_bot")
+
 def setup_logging() -> None:
     """
     Настраивает логирование для бота.
@@ -185,4 +188,5 @@ def get_bot_username() -> str:
     Возвращает username бота.
     По умолчанию возвращает placeholder, пока бот не запущен.
     """
-    return os.getenv("BOT_USERNAME", "zoo_adoption_bot")
+    # return os.getenv("BOT_USERNAME", "zoo_adoption_bot")
+    return BOT_USERNAME

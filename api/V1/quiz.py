@@ -235,21 +235,134 @@ async def restart_quiz(callback: types.CallbackQuery, state: FSMContext) -> None
 # Обработчик кнопки "Поделиться"
 
 @router.callback_query(lambda c: c.data == "share_result")
-async def share_result(callback: types.CallbackQuery) -> None:
+async def share_result(callback: types.CallbackQuery, state: FSMContext) -> None:
     """
-    Готовит текст для публикации в социальных сетях.
-    Пользователь может скопировать текст и поделиться им.
+    Обработчик кнопки «Поделиться».
+    Предлагает пользователю варианты публикации результата в соцсетях.
     """
     await callback.answer()
     
+    from db import get_last_user_result
+    user_id = callback.from_user.id
+    last_result = await get_last_user_result(user_id)
+    
+    if not last_result:
+        await callback.message.answer(
+            "❓ Сначала пройди викторину, чтобы поделиться результатом!\n\n"
+            "Используй команду /quiz или нажми кнопку «Начать викторину»."
+        )
+        return
+    
+    animal = last_result.get("result_animal", "животное")
+    
+    share_text = get_share_text(animal)
+    
+    share_keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [
+            InlineKeyboardButton(text="📋 Скопировать текст", callback_data="copy_share_text"),
+            InlineKeyboardButton(text="📱 Поделиться", url="tg://msg?text=" + share_text[:200])
+        ],
+        [
+            InlineKeyboardButton(text="🐦 Twitter", url=f"https://twitter.com/intent/tweet?text={share_text[:120]}"),
+            InlineKeyboardButton(text="📘 VK", url=f"https://vk.com/share.php?text={share_text[:120]}")
+        ],
+        [
+            InlineKeyboardButton(text="💬 WhatsApp", url=f"https://wa.me/?text={share_text[:150]}"),
+            InlineKeyboardButton(text="📩 Telegram", callback_data="share_to_telegram")
+        ],
+        [
+            InlineKeyboardButton(text="🔙 Назад к результату", callback_data="back_to_result")
+        ]
+    ])
+    
+    await callback.message.edit_text(
+        "📤 *Поделись результатом с друзьями!*\n\n"
+        f"Твоё тотемное животное — *{animal}*.\n\n"
+        "Выбери, как хочешь поделиться:\n\n"
+        f"<code>{share_text}</code>",
+        parse_mode="Markdown",
+        reply_markup=share_keyboard
+    )
+
+@router.callback_query(lambda c: c.data == "copy_share_text")
+async def copy_share_text(callback: types.CallbackQuery) -> None:
+    """
+    Отправляет текст для копирования.
+    """
+    await callback.answer()
+    
+    from db import get_last_user_result
+    user_id = callback.from_user.id
+    last_result = await get_last_user_result(user_id)
+    
+    if not last_result:
+        await callback.message.answer("Сначала пройди викторину!")
+        return
+    
+    animal = last_result.get("result_animal", "животное")
+    share_text = get_share_text(animal)
+    
     await callback.message.answer(
-        "📤 *Чтобы поделиться результатом:*\n\n"
-        "1. Скопируй текст ниже\n"
-        "2. Опубликуй его в любом мессенджере или соцсети\n\n"
-        "`Я прошёл викторину в Московском зоопарке! "
-        "Узнай своё тотемное животное @название_бота`",
+        "📋 *Скопируй этот текст:*\n\n"
+        f"`{share_text}`\n\n"
+        "👆 Нажми на текст, чтобы выделить, затем скопируй и вставь куда захочешь!",
         parse_mode="Markdown"
     )
+
+
+@router.callback_query(lambda c: c.data == "share_to_telegram")
+async def share_to_telegram(callback: types.CallbackQuery) -> None:
+    """
+    Отправляет результат в Telegram (в другой чат или избранное).
+    """
+    await callback.answer()
+    
+    from db import get_last_user_result
+    user_id = callback.from_user.id
+    last_result = await get_last_user_result(user_id)
+    
+    if not last_result:
+        await callback.message.answer("Сначала пройди викторину!")
+        return
+    
+    animal = last_result.get("result_animal", "животное")
+    share_text = get_share_text(animal)
+    
+    await callback.message.answer(
+        "📩 *Как поделиться в Telegram:*\n\n"
+        "1. Нажми на сообщение выше и выбери «Копировать»\n"
+        "2. Открой любой чат (или «Избранное»)\n"
+        "3. Вставь текст и отправь\n\n"
+        f"Или просто перешли это сообщение друзьям!",
+        parse_mode="Markdown"
+    )
+
+
+@router.callback_query(lambda c: c.data == "back_to_result")
+async def back_to_result(callback: types.CallbackQuery, state: FSMContext) -> None:
+    """
+    Возвращает пользователя к результату викторины.
+    """
+    await callback.answer()
+    
+    from db import get_last_user_result
+    from services.result_service import send_result_with_image
+    
+    user_id = callback.from_user.id
+    last_result = await get_last_user_result(user_id)
+    
+    if last_result:
+        animal = last_result.get("result_animal")
+        score = last_result.get("score")
+        
+        await send_result_with_image(
+            bot=callback.bot,
+            chat_id=callback.message.chat.id,
+            animal_name=animal,
+            score=score
+        )
+    else:
+        await callback.message.answer("Начни викторину заново: /quiz")
 
 
 # Обработчик кнопки "Узнать об опеке"

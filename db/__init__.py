@@ -13,6 +13,9 @@ from .models import (
     AsyncSessionLocal,
     save_user,
     save_quiz_result,
+    save_feedback,
+    save_contact_request,
+    get_last_user_result,
     get_session,
 )
 
@@ -26,5 +29,8 @@ __all__ = [
     "AsyncSessionLocal",
     "save_user",
     "save_quiz_result",
+    "save_feedback",
+    "save_contact_request",
+    "get_last_user_result",
     "get_session",
 ]

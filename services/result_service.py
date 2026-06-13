@@ -111,16 +111,34 @@ async def send_result_with_image(bot, chat_id: int, animal_name: str, score: int
 def get_share_text(animal_name: str) -> str:
     """
     Возвращает текст для публикации в социальных сетях.
-    
-    Args:
-        animal_name: Название животного
-        
-    Returns:
-        Текст со ссылкой на бота
+    Включает ссылку на бота для привлечения новых пользователей.
     """
     bot_username = get_bot_username()
-    return SHARE_TEXT.format(animal=animal_name, bot_username=bot_username)
+    
+    # Варианты текста для разных соцсетей
+    share_templates = [
+        f"🦊 Моё тотемное животное в Московском зоопарке — {animal_name}! А кто твой? Узнай здесь: @{bot_username}",
+        f"🐘 Я прошёл викторину и узнал, что моё тотемное животное — {animal_name}! Пройди и ты: @{bot_username}",
+        f"🐾 {animal_name} — вот кто мне подходит по характеру! Узнай своё тотемное животное в боте @{bot_username}",
+        f"🌟 По результатам викторины я — {animal_name}! А какой зверь живёт в твоей душе? 👉 @{bot_username}"
+    ]
+    
+    import random
+    return random.choice(share_templates)
 
+def get_share_image_path(animal_name: str) -> str:
+    """
+    Возвращает путь к изображению для шаринга (может быть с водяным знаком).
+    """
+    return ANIMALS_IMAGES.get(animal_name, "static/images/default.jpg")
+
+
+def get_bot_share_link() -> str:
+    """
+    Возвращает ссылку-приглашение в бота.
+    """
+    bot_username = get_bot_username()
+    return f"https://t.me/{bot_username}"
 
 def get_guardianship_info() -> str:
     """
